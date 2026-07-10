@@ -1,0 +1,71 @@
+{% extends "layout.html" %}
+
+{% block title %}
+View Configuration
+{% endblock %}
+
+{% block content %}
+
+<div class="card shadow">
+
+    <div class="card-header bg-dark text-white">
+
+        <h4 class="mb-0">
+            {{ filename }}
+        </h4>
+
+    </div>
+
+    <div class="card-body">
+
+        <pre 
+         id="configText"
+	 class="bg-light p-3 border rounded"
+             style="max-height:700px;
+                    overflow:auto;
+                    font-size:14px;">{{ content }}</pre>
+
+        <hr>
+
+        <button
+        class="btn btn-success"
+        onclick="copyConfig()">
+
+        Copy
+
+       </button>
+
+       <a href="/download/{{ filename }}"
+       class="btn btn-primary">
+
+       Download
+
+       </a>
+
+       <a href="/files"
+       class="btn btn-secondary">
+
+       Back
+
+      </a>
+
+    </div>
+
+</div>
+
+<script>
+
+function copyConfig(){
+
+    const text =
+        document.getElementById("configText").innerText;
+
+    navigator.clipboard.writeText(text);
+
+    alert("Configuration copied to clipboard.");
+
+}
+
+</script>
+
+{% endblock %}

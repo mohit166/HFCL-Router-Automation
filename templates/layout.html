@@ -1,0 +1,281 @@
+{% set current_page = request.endpoint %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>{% block title %}HFCL Router Automation{% endblock %}</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="bg-light">
+
+<!-- Loading Spinner -->
+
+<div id="loadingSpinner" style="display:none;">
+
+    <div class="spinner-overlay">
+
+        <div class="spinner-border text-primary"
+             style="width:4rem;height:4rem;"
+             role="status">
+
+        </div>
+
+        <h4 class="mt-3 text-white">
+            Processing...
+        </h4>
+
+    </div>
+
+</div>
+
+<!-- Navigation -->
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+
+    <div class="container">
+
+        <a class="navbar-brand fw-bold" href="/">
+            HFCL Router Automation
+        </a>
+
+        <button
+            class="navbar-toggler"
+            type="button"
+            data-bs-toggle="collapse"
+            data-bs-target="#navbarNav">
+
+            <span class="navbar-toggler-icon"></span>
+
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarNav">
+
+           <ul class="navbar-nav ms-auto align-items-center">
+
+    <li class="nav-item">
+        <a class="nav-link {% if current_page == 'dashboard' %}active{% endif %}"
+           href="{{ url_for('dashboard') }}">
+            Dashboard
+        </a>
+    </li>
+
+    {% if current_role in ["Administrator","Engineer"] %}
+    <li class="nav-item">
+        <a class="nav-link {% if current_page == 'index' %}active{% endif %}"
+           href="{{ url_for('index') }}">
+            Single Router
+        </a>
+    </li>
+
+    {% endif %}
+
+    {% if current_role in ["Administrator","Engineer"] %}
+    <li class="nav-item">
+        <a class="nav-link {% if current_page == 'bulk_upload' %}active{% endif %}"
+           href="{{ url_for('bulk_upload') }}">
+            Bulk Upload
+        </a>
+    </li>
+
+    {% endif %}
+
+    
+    <li class="nav-item">
+        <a class="nav-link {% if current_page == 'generated_files' %}active{% endif %}"
+           href="{{ url_for('generated_files') }}">
+            Generated Files
+        </a>
+    </li>
+    
+    <li class="nav-item">
+
+    <a class="nav-link {% if current_page == 'history' %}active{% endif %}"
+       href="{{ url_for('history') }}">
+
+        History
+
+    </a>
+
+    </li> 
+
+
+     <li class="nav-item">
+    <a class="nav-link" href="/backup">
+        Backup
+    </a>
+   </li>       
+
+    <li class="nav-item">
+        <a class="nav-link {% if current_page == 'logs' %}active{% endif %}"
+           href="{{ url_for('logs') }}">
+            Logs
+        </a>
+    </li>
+
+    <li class="nav-item">
+
+    <a class="nav-link {% if current_page == 'about' %}active{% endif %}"
+       href="/about">
+
+        About
+
+    </a>
+
+</li>
+
+    {% if current_user %}
+
+    <li class="nav-item ms-4">
+        <span class="navbar-text text-white">
+
+            👤 {{ current_user }}
+
+            <small class="text-light">
+                ({{ current_role }})
+            </small>
+
+        </span>
+    </li>
+
+    <li class="nav-item ms-2">
+
+        <a class="btn btn-outline-light btn-sm"
+           href="{{ url_for('logout') }}">
+
+            Logout
+
+        </a>
+
+    </li>
+
+    {% endif %}
+
+    <button
+    id="themeToggle"
+    class="btn btn-outline-light btn-sm ms-3">
+
+    🌙
+
+</button>
+</ul>
+
+        </div>
+
+    </div>
+
+</nav>
+
+<!-- Page Content -->
+
+<div class="container mt-4">
+
+{% block content %}
+
+{% endblock %}
+
+</div>
+
+<!-- Footer -->
+
+<footer class="text-center mt-5 mb-3 text-muted">
+
+<hr>
+
+HFCL Router Automation Portal
+
+Version 1.0
+
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+(() => {
+    'use strict';
+
+    const forms = document.querySelectorAll('.needs-validation');
+
+    Array.from(forms).forEach(form => {
+        form.addEventListener('submit', event => {
+
+            if (!form.checkValidity()) {
+
+                event.preventDefault();
+                event.stopPropagation();
+
+            }
+
+            form.classList.add('was-validated');
+
+        }, false);
+    });
+
+})();
+</script>
+
+<script>
+
+const body = document.body;
+
+const toggle = document.getElementById("themeToggle");
+
+// Restore preference
+if (localStorage.getItem("theme") === "dark") {
+    body.classList.add("dark-mode");
+    toggle.innerHTML = "☀️";
+}
+
+toggle.addEventListener("click", () => {
+
+    body.classList.toggle("dark-mode");
+
+    if (body.classList.contains("dark-mode")) {
+
+        localStorage.setItem("theme", "dark");
+        toggle.innerHTML = "☀️";
+
+    } else {
+
+        localStorage.setItem("theme", "light");
+        toggle.innerHTML = "🌙";
+
+    }
+
+});
+
+</script>
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const forms = document.querySelectorAll("form");
+
+    forms.forEach(function(form){
+
+        form.addEventListener("submit", function(){
+
+            document.getElementById("loadingSpinner").style.display = "block";
+
+        });
+
+    });
+
+});
+
+</script>
+
+</body>
+
+</html>

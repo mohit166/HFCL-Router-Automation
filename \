@@ -1,0 +1,114 @@
+from flask import (
+    Flask,
+    render_template,
+    request,
+    send_from_directory
+)
+
+from calculator import calculate_router_values
+from generator import ConfigGenerator
+
+import subprocess
+
+app = Flask(__name__)
+
+generator = ConfigGenerator()
+
+FILE_SERVER = "terauser@172.16.129.51:/home/terauser/ROUTER-CONFIG/"
+
+
+@app.route("/", methods=["GET", "POST"])
+def index():
+
+    if request.method == "POST":
+
+        hostname = request.form["hostname"]
+        management_ip = request.form["management_ip"]
+        loopback = request.form["loopback"]
+
+        neighbor1 = request.form["neighbor1"]
+        neighbor2 = request.form["neighbor2"]
+
+        p2p_desc1 = request.form["p2p_desc1"]
+        p2p_desc2 = request.form["p2p_desc2"]
+
+        p2p_ip1 = request.form["p2p_ip1"]
+        p2p_ip2 = request.form["p2p_ip2"]
+
+        rack_name = request.form["rack_name"]
+        rack_ip = request.form["rack_ip"]
+
+        try:
+           calculated = calculate_router_values(loopback)
+
+        except ValueError as e:
+
+            return render_template(
+            "index.html",
+            error=str(e)
+            )
+
+        router_data = {
+
+            "hostname": hostname,
+            "management_ip": management_ip,
+            "loopback": loopback,
+
+            "neighbor1": neighbor1,
+            "neighbor2": neighbor2,
+
+            "p2p_desc1": p2p_desc1,
+            "p2p_desc2": p2p_desc2,
+
+            "p2p_ip1": p2p_ip1,
+            "p2p_ip2": p2p_ip2,
+
+            "rack_name": rack_name,
+            "rack_ip": rack_ip,
+
+            **calculated
+        }
+
+        output_file = f"output/{hostname}.cfg"
+
+        generator.generate(router_data, output_file)
+
+        subprocess.run(
+            [
+                "scp",
+                output_file,
+                FILE_SERVER
+            ],
+            check=True
+        )
+
+        return render_template(
+            "success.html",
+            hostname=hostname,
+            router_id=router_data["router_id"],
+            net_id=router_data["net_id"],
+            rd=router_data["rd"],
+            output_file=output_file,
+            filename=f"{hostname}.cfg"
+        )
+
+    return render_template("index.html")
+
+
+@app.route("/download/<filename>")
+def download(filename):
+
+    return send_from_directory(
+        "output",
+        filename,
+        as_attachment=True
+    )
+
+
+if __name__ == "__main__":
+
+    app.run(
+        host="0.0.0.0",
+        port=5000,
+        debug=True
+    )

@@ -1,0 +1,311 @@
+feature netconf-ssh vrf management
+feature netconf-tls vrf management
+no feature netconf-ssh
+no feature netconf-tls
+!
+cml bulk-config limit cpu enable
+!
+no service password-encryption
+!
+logging console 5
+logging monitor 5
+logging level nsm 4
+logging level isis 4
+logging level ldp 4
+logging level bgp 4
+logging level cmm 4
+logging level all 4
+snmp-server enable traps link linkDown
+snmp-server enable traps link linkUp
+snmp-server enable traps link include-interface-name
+snmp-server enable traps vxlan
+snmp-server enable traps pwdelete
+snmp-server enable traps pw
+snmp-server enable traps mpls
+snmp-server enable traps mplsl3vpn
+snmp-server enable traps snmp authentication
+snmp-server enable traps rsvp
+snmp-server enable traps ospf
+snmp-server enable traps bgp
+snmp-server enable traps isis
+snmp-server enable traps vrrp
+snmp-server enable traps ospf6
+snmp-server enable traps rib
+snmp-server enable traps pim
+!
+load-balance enable
+load-balance ipv4 dest-ipv4 src-ipv4
+load-balance mpls labels
+hardware-profile filter ingress-ipv4 enable
+hardware-profile statistics ingress-acl enable
+!
+key chain BBNL-ISIS
+ key-id 1
+  key-string encrypted WBbbnl@2025
+!
+qos enable
+!
+mpls ftn-ecmp ldp
+!
+hostname {{ hostname }}
+clock timezone Kolkata
+ip domain-lookup vrf management
+bridge 1 protocol rstp vlan-bridge
+tfo Disable
+errdisable cause stp-bpdu-guard
+no feature telnet vrf management
+no feature telnet
+feature ssh vrf management
+feature ssh
+feature tacacs+ vrf management
+tacacs-server login host 172.16.129.149 vrf management seq-num 1 key 0 WBbbnl@2026
+aaa group server tacacs+ T1 vrf management
+server 172.16.129.149
+aaa authentication login default vrf management group T1 local
+aaa accounting default vrf management group T1 local
+aaa authorization default vrf management group T1 local
+snmp-server view all .1 included vrf management
+snmp-server user snmpwbbbnl network-admin auth md5 encrypt WBbbnl@2025 priv des WBbbnl@2025 vrf management
+snmp-server community hfcl group network-admin vrf management
+feature dns relay
+ip dns relay
+ipv6 dns relay
+feature ntp vrf management
+ntp enable vrf management
+ntp server 172.16.129.150 prefer vrf management
+ntp server 172.16.129.152 vrf management
+username admin role network-admin password encrypted tsadmin123#
+username emergency role network-admin password encrypted T$adm!n123#
+feature rsyslog
+temperature threshold 2
+  emer-max 85
+  alrt-max 75
+  crit-max 70
+temperature threshold 3
+  emer-max 85
+  alrt-max 75
+  crit-max 70
+temperature threshold 4
+  emer-max 85
+  alrt-max 75
+  crit-max 70
+temperature threshold 5
+  emer-max 85
+  alrt-max 75
+  crit-max 70
+temperature threshold 6
+  emer-max 85
+  alrt-max 75
+  crit-max 70
+temperature threshold 7
+  emer-max 85
+  alrt-max 75
+  crit-max 70
+temperature threshold 8
+  emer-max 85
+  alrt-max 75
+  crit-max 70
+system-load-average 1min warning 90 alarm 95 5min alarm 90 15min alarm 70
+ip source-interface lo.management snmp port 162 vrf management
+ip source-interface lo.management tacacs+ port 49 vrf management
+ip source-interface lo.management ntp port 123 vrf management
+ip source-interface lo.management syslog port 514 vrf management
+lldp run
+fault-management enable
+!
+router-id {{ router_id }}
+!
+ip access-list loopback1
+ 10 permit any host {{ loopback }} any
+!
+ip vrf management
+ rd {{ rd }}
+ route-target both 65534:1000
+!
+router ldp
+ router-id {{ router_id }}
+ fast-reroute
+ auto-targeted-session
+ graceful-restart full
+ session-protection duration infinite
+ rlfa-ilm-optimization
+ transport-address ipv4 {{ loopback }}
+ neighbor {{ neighbor1 }} auth md5 password encrypt WBbbnl@2025
+ neighbor {{ neighbor2 }} auth md5 password encrypt WBbbnl@2025
+!
+route-map MGP-Block-inlineRR_OUT permit 10
+ match ip ad
+dress loopback1
+ set community 65534:1001
+!
+route-map ISIS permit 10
+ match ip address loopback1
+!
+interface po9
+ load-interval 30
+ mtu 9212
+!
+
+interface po9.809
+ description {{ p2p_desc1 }}
+ encapsulation dot1q 809
+ ip address {{ p2p_ip1 }}/30
+ label-switching
+ mpls ldp-igp sync isis level-2 holddown-timer 60
+ isis network point-to-point
+ isis circuit-type level-2-only
+ ip router isis 11
+ isis wide-metric 1000 level-2
+ isis authentication mode md5 level-2
+ isis authentication key-chain BBNL-ISIS level-2
+ isis hello-multiplier 5 level-2
+ isis hello-interval 20 level-2
+ enable-ldp ipv4
+ mpls ldp-igp sync-delay 60
+ bfd interval 50 minrx 50 multiplier 3
+!
+interface po10
+ load-interval 30
+ mtu 9212
+!
+interface po10.810
+ description {{ p2p_desc2 }}
+ encapsulation dot1q 810
+ ip address {{ p2p_ip2 }}/30
+ label-switching
+ mpls ldp-igp sync isis level-2 holddown-timer 60
+ isis network point-to-point
+ isis circuit-type level-2-only
+ ip router isis 11
+ isis wide-metric 1000 level-2
+ isis authentication mode md5 level-2
+ isis authentication key-chain BBNL-ISIS level-2
+ isis hello-multiplier 5 level-2
+ isis hello-interval 20 level-2
+ enable-ldp ipv4
+ mpls ldp-igp sync-delay 60
+ bfd interval 50 minrx 50 multiplier 3
+!
+interface eth0
+ ip vrf forwarding management
+ ip address 192.168.3.10/24
+!
+interface ge1
+ description {{ rack_name }}
+ ip vrf forwarding management
+ ip address {{ rack_ip }}/30
+!
+interface ge2
+!
+interface ge3
+!
+interface ge4
+!
+interface ge5
+!
+interface ge6
+!
+interface ge7
+!
+interface ge8
+!
+interface lo
+ ip address 127.0.0.1/8
+ ipv6 address ::1/128
+!
+interface lo.management
+ ip vrf forwarding management
+ ip address 127.0.0.1/8
+ ip address {{ management_ip }}/32 secondary
+ ipv6 address ::1/128
+!
+interface loopback1
+ description ISIS/BGP/MPLS LDP RTR ID
+ ip address {{ loopback }}/32
+ isis circuit-type level-2-only
+ ip router isis 11
+!
+interface xe9
+ description {{ p2p_desc1 }}
+ channel-group 9 mode active
+ link-debounce-time 5000 250
+!
+interface xe10
+ description {{ p2p_desc2 }}
+ channel-group 10 mode active
+ link-debounce-time 5000 250
+!
+interface xe11
+!
+interface xe12
+!
+ exit
+!
+router isis 11
+ is-type level-2-only
+ spf-interval-exp level-2 50 50
+ metric-style wide
+ mpls traffic-eng router-id {{ router_id }}
+ mpls traffic-eng level-2
+ capability cspf
+ dynamic-hostname
+ fast-reroute per-prefix remote-lfa level-2 proto ipv4 tunnel mpls-ldp
+ bfd all-interfaces
+ net {{ net_id }}
+!
+router bgp 65534
+ bgp router-id {{ router_id }}
+ no bgp inbound-route-filter
+ bgp graceful-restart
+ bgp graceful-restart restart-time 120
+ bgp graceful-restart stalepath-time 360
+ bgp scan-time 30
+ allocate-label all
+ neighbor Block_InLineRR peer-group
+ neighbor Block_InLineRR remote-as 65534
+ neighbor Block_InLineRR update-source loopback1
+ neighbor Block_InLineRR authentication-key WBbbnl@2025
+ neighbor Block_InLineRR timers 30 90
+ neighbor {{ neighbor1 }} peer-group Block_InLineRR
+ neighbor {{ neighbor2 }} peer-group Block_InLineRR
+ !
+ address-family ipv4 unicast
+ network {{ loopback }}/32
+ exit-address-family
+ !
+ address-family ipv4 labeled-unicast
+ neighbor Block_InLineRR activate
+ neighbor Block_InLineRR next-hop-self
+ neighbor Block_InLineRR route-map MGP-Block-inlineRR_OUT out
+ exit-address-family
+ !
+ address-family vpnv4 unicast
+ neighbor Block_InLineRR activate
+ exit-address-family
+ !
+ address-family rtfilter unicast
+ neighbor Block_InLineRR activate
+ exit-address-family
+ !
+ address-family vpnv6 unicast
+ neighbor Block_InLineRR activate
+ exit-address-family
+ !
+ address-family ipv4 vrf management
+ redistribute connected
+ redistribute static
+ exit-address-family
+ !
+ address-family ipv6 vrf management
+ redistribute connected
+ redistribute static
+ exit-address-family
+ !
+ exit
+!
+ip route vrf management 0.0.0.0/0 192.168.3.1 eth0
+!
+!
+end
+
+

@@ -1,0 +1,56 @@
+{% extends "layout.html" %}
+
+{% block title %}
+Bulk Router Generation
+{% endblock %}
+
+{% block content %}
+
+<div class="card shadow">
+
+    <div class="card-header bg-primary text-white">
+
+        <h3 class="mb-0">
+            Bulk Router Configuration Generator
+        </h3>
+
+    </div>
+
+    <div class="card-body">
+
+        <form
+            method="POST"
+            action="/bulk"
+            enctype="multipart/form-data">
+
+            <div class="mb-4">
+
+                <label class="form-label">
+
+                    Upload Excel File
+
+                </label>
+
+                <input
+                    class="form-control"
+                    type="file"
+                    name="excel_file"
+                    accept=".xlsx"
+                    required>
+
+            </div>
+
+            <button
+                class="btn btn-success btn-lg">
+
+                Generate Configurations
+
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

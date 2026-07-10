@@ -1,0 +1,159 @@
+{% extends "layout.html" %}
+
+{% block title %}
+Bulk Upload Summary
+{% endblock %}
+
+{% block content %}
+
+<div class="card shadow">
+
+    <div class="card-header bg-success text-white">
+
+        <h3>Excel Uploaded Successfully</h3>
+
+    </div>
+
+    <div class="card-body">
+
+        <p>
+
+            <strong>File :</strong>
+
+            {{ filename }}
+
+        </p>
+
+        <p>
+
+            <strong>Total Routers :</strong>
+
+            {{ total }}
+
+        </p>
+
+        <h4>
+
+Generated Configurations
+
+<div class="row mt-3">
+
+    <div class="col-md-6">
+
+        <div class="alert alert-success">
+
+            <strong>Successful :</strong>
+            {{ generated_files|length }}
+
+        </div>
+
+    </div>
+
+
+</div>
+
+</h4>
+
+<table class="table table-striped">
+
+<tr>
+
+<th>#</th>
+
+<th>Hostname</th>
+
+</tr>
+
+{% for router in generated_files %}
+
+<tr>
+
+<td>{{ loop.index }}</td>
+
+<td>{{ router }}</td>
+
+</tr>
+
+{% endfor %}
+
+</table>
+
+        <ul>
+
+        {% for col in columns %}
+
+            <li>{{ col }}</li>
+
+        {% endfor %}
+
+        </ul>
+
+    </div>
+
+</div>
+
+{% if failed_files %}
+
+<div class="row mt-3">
+  
+	 <div class="col-md-6"> 
+
+        <div class="alert alert-danger">
+
+            <strong>Failed :</strong>
+            {{ failed_files|length }}
+
+        </div>
+
+	</div>
+
+ </div>
+
+
+<div class="card border-danger mt-4">
+
+    <div class="card-header bg-danger text-white">
+        Failed Configurations
+    </div>
+
+    <div class="card-body p-0">
+
+        <table class="table table-bordered mb-0">
+
+            <thead>
+
+                <tr>
+                    <th>#</th>
+                    <th>Hostname</th>
+                    <th>Reason</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for router in failed_files %}
+
+                <tr>
+
+                    <td>{{ loop.index }}</td>
+
+                    <td>{{ router.hostname }}</td>
+
+                    <td>{{ router.reason }}</td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endif %}
+
+{% endblock %}

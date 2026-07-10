@@ -1,0 +1,235 @@
+{% extends "layout.html" %}
+
+{% block title %}
+Single Router Configuration
+{% endblock %}
+
+{% block content %}
+
+<div class="card shadow">
+
+    <div class="card-header bg-primary text-white">
+
+        <h3 class="mb-0">
+            Single Router Configuration
+        </h3>
+
+    </div>
+
+    <div class="card-body">
+	    {% if error %}
+
+             <div class="alert alert-danger">
+
+                 <strong>Error:</strong>
+
+                 {{ error }}
+
+            </div>
+
+    {% endif %}
+
+        <form method="POST" class="needs-validation" novalidate>
+
+            <div class="row">
+
+                <div class="col-md-6 mb-3">
+
+                    <label class="form-label">Hostname</label>
+
+                    <input
+                        type="text"
+                        class="form-control"
+                        name="hostname"
+			value="{{ form.hostname if form else '' }}"
+			placeholder="WB-MET-NDK-110130-SEORABERIAJALPAI-II-MR"
+                        minlength="5"
+                        maxlength="100"
+                        required>
+
+                </div>
+
+                <div class="col-md-6 mb-3">
+
+                    <label class="form-label">Management IP</label>
+
+                    <input
+                        type="text"
+                        class="form-control"
+                        name="management_ip"
+			value="{{ form.management_ip if form else '' }}"
+                        placeholder="10.94.11.236"
+                        title="Enter a valid IPv4 address"
+                         required>
+
+                </div>
+
+            </div>
+
+            <div class="mb-3">
+
+                <label class="form-label">Loopback IP</label>
+
+                <input
+                    type="text"
+                    class="form-control"
+                    name="loopback"
+		    value="{{ form.loopback if form else '' }}"
+                    placeholder="10.152.11.236"
+                    title="Enter a valid IPv4 address"
+                    required>
+
+            </div>
+
+            <hr>
+
+            <h5>BGP Neighbours</h5>
+
+            <div class="row">
+
+                <div class="col-md-6">
+
+                    <input
+                        type="text"
+                        class="form-control"
+                        name="neighbor1"
+			value="{{ form.neighbor1 if form else '' }}"
+                        placeholder="Neighbour 1"
+                        title="Enter a valid IPv4 address"
+			required>
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <input
+                        type="text"
+                        class="form-control"
+                        name="neighbor2"
+			value="{{ form.neighbor2 if form else '' }}"
+                        placeholder="Neighbour 2"
+                        title="Enter a valid IPv4 address"
+			required>
+
+                </div>
+
+            </div>
+
+            <hr>
+
+            <h5>First P2P Link</h5>
+
+            <div class="row">
+
+                <div class="col-md-8">
+
+                    <input
+                        class="form-control"
+                        name="p2p_desc1"
+			value="{{ form.p2p_desc1 if form else '' }}"
+                        placeholder="Description">
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <input
+                        class="form-control"
+                        name="p2p_ip1"
+			value="{{ form.p2p_ip1 if form else '' }}"
+                        placeholder="10.97.32.125"
+                        title="Enter a valid IPv4 address"
+                        required>
+
+                </div>
+
+            </div>
+
+            <hr>
+
+            <h5>Second P2P Link</h5>
+
+            <div class="row">
+
+                <div class="col-md-8">
+
+                    <input
+                        class="form-control"
+                        name="p2p_desc2"
+			value="{{ form.p2p_desc2 if form else '' }}"
+                        placeholder="Description">
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <input
+                        class="form-control"
+                        name="p2p_ip2"
+			placeholder="10.97.32.127"
+			value="{{ form.p2p_ip1 if form else '' }}"
+                        title="Enter a valid IPv4 address"
+                        required>
+
+                </div>
+
+            </div>
+
+            <hr>
+
+            <h5>Rack Details</h5>
+
+            <div class="row">
+
+                <div class="col-md-8">
+
+                    <input
+                        class="form-control"
+                        name="rack_name"
+			value="{{ form.rack_name if form else '' }}"
+                        placeholder="WB-MET-NDK-110130-SEORABERIAJALPAI-II-GR">
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <input
+                        class="form-control"
+                        name="rack_ip"
+			value="{{ form.rack_ip if form else '' }}"
+                        placeholder="10.95.69.50"
+
+                       required>
+
+                </div>
+
+            </div>
+
+            <div class="text-center mt-4">
+
+                <button
+                    class="btn btn-success btn-lg"
+                    type="submit">
+
+                    Generate Configuration
+
+                </button>
+
+		<a
+                     href="/"
+                     class="btn btn-secondary btn-lg ms-2">
+
+                     Clear Form
+
+               </a>
+
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

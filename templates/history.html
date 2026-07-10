@@ -1,0 +1,162 @@
+{% extends "layout.html" %}
+
+{% block title %}
+History
+{% endblock %}
+
+{% block content %}
+
+<div class="card shadow">
+
+    <div class="card-header bg-dark text-white">
+
+        <h3 class="mb-0">
+            Configuration History
+        </h3>
+
+    </div>
+
+    <div class="card-body">
+
+	    <div class="row mb-3">
+
+                <div class="col-md-5">
+
+                <input
+                    type="text"
+                    id="historySearch"
+                    class="form-control"
+                    placeholder="Search history...">
+
+    </div>
+
+</div>
+
+        <table class="table table-bordered table-hover"
+       id="historyTable">
+
+            <thead class="table-light">
+
+                <tr>
+
+                    <th>#</th>
+                    <th>Time</th>
+                    <th>User</th>
+                    <th>Role</th>
+                    <th>Hostname</th>
+                    <th>Type</th>
+                    <th>Status</th>
+                    <th>File</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+            {% for row in records %}
+
+                <tr>
+
+                    <td>{{ loop.index }}</td>
+
+                    <td>{{ row.Timestamp }}</td>
+
+                    <td>{{ row.Username }}</td>
+
+                    <td>{{ row.Role }}</td>
+
+                    <td>{{ row.Hostname }}</td>
+
+                    <td>{{ row.Type }}</td>
+
+                    <td>
+
+                        {% if row.Status == "SUCCESS" %}
+
+                            <span class="badge bg-success">
+
+                                SUCCESS
+
+                            </span>
+
+                        {% else %}
+
+                            <span class="badge bg-danger">
+
+                                FAILED
+
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+
+                        {% if row.Filename != "-" %}
+
+                        <a class="btn btn-sm btn-primary"
+                           href="/download/{{ row.Filename }}">
+
+                            Download
+
+                        </a>
+
+                        {% else %}
+
+                        -
+
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+            {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+<script>
+
+document.getElementById("historySearch").addEventListener("keyup", function () {
+
+    let filter = this.value.toUpperCase();
+
+    let table = document.getElementById("historyTable");
+
+    let rows = table.getElementsByTagName("tr");
+
+    for (let i = 1; i < rows.length; i++) {
+
+        let found = false;
+
+        let cols = rows[i].getElementsByTagName("td");
+
+        for (let j = 0; j < cols.length; j++) {
+
+            let value = cols[j].textContent || cols[j].innerText;
+
+            if (value.toUpperCase().indexOf(filter) > -1) {
+
+                found = true;
+                break;
+
+            }
+
+        }
+
+        rows[i].style.display = found ? "" : "none";
+
+    }
+
+});
+
+</script>
+
+{% endblock %}

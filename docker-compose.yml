@@ -1,0 +1,21 @@
+services:
+
+  hfcl-router:
+
+    build: .
+
+    container_name: hfcl-router
+
+    env_file:
+      - .env
+
+    ports:
+      - "8000:8000"
+
+    restart: unless-stopped
+
+    volumes:
+      - ./output:/app/output
+      - ./uploads:/app/uploads
+      - ./history:/app/history
+      - ./logs:/app/logs

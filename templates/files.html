@@ -1,0 +1,142 @@
+{% extends "layout.html" %}
+
+{% block title %}
+Generated Configurations
+{% endblock %}
+
+{% block content %}
+
+<div class="card shadow">
+
+    <div class="card-header bg-primary text-white">
+
+        <h3>Generated Router Configurations</h3>
+
+    </div>
+
+    <div class="card-body">
+
+        {% if files %}
+
+	<div class="row mb-3">
+
+    <div class="col-md-5">
+
+        <input
+            type="text"
+            id="searchInput"
+            class="form-control"
+            placeholder="Search by hostname...">
+
+    </div>
+
+   </div>
+
+        <table class="table table-hover" id="configTable">
+
+            <thead>
+
+                <tr>
+
+                    <th>Configuration</th>
+
+                    <th>Size (KB)</th>
+
+                    <th>Generated</th>
+
+                    <th>Action</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+            {% for file in files %}
+
+            <tr>
+
+                <td>{{ file.name }}</td>
+
+                <td>{{ file.size }}</td>
+
+                <td>{{ file.modified }}</td>
+
+                <td>
+
+                 <a href="/view/{{ file.name }}"
+                 class="btn btn-info btn-sm">
+                 View
+                 </a>
+
+                 <a href="/download/{{ file.name }}"
+                 class="btn btn-primary btn-sm">
+                 Download
+                 </a>
+
+                 <a href="/delete/{{ file.name }}"
+                 class="btn btn-danger btn-sm"
+                 onclick="return confirm('Delete this configuration?');">
+                 Delete
+                 </a>
+
+                </td>
+
+            </tr>
+
+            {% endfor %}
+
+            </tbody>
+
+        </table>
+
+        {% else %}
+
+        <div class="alert alert-warning">
+
+            No configuration files found.
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+<script>
+
+document.getElementById("searchInput").addEventListener("keyup", function () {
+
+    let filter = this.value.toUpperCase();
+
+    let table = document.getElementById("configTable");
+
+    let tr = table.getElementsByTagName("tr");
+
+    for (let i = 1; i < tr.length; i++) {
+
+        let td = tr[i].getElementsByTagName("td")[0];
+
+        if (td) {
+
+            let txtValue = td.textContent || td.innerText;
+
+            if (txtValue.toUpperCase().indexOf(filter) > -1) {
+
+                tr[i].style.display = "";
+
+            } else {
+
+                tr[i].style.display = "none";
+
+            }
+
+        }
+
+    }
+
+});
+
+</script>
+
+{% endblock %}

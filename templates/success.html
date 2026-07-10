@@ -1,0 +1,76 @@
+{% extends "layout.html" %}
+
+{% block title %}
+Configuration Generated
+{% endblock %}
+
+{% block content %}
+
+<div class="card shadow">
+
+    <div class="card-header bg-success text-white">
+
+        <h3 class="mb-0">
+
+            Configuration Generated Successfully
+
+        </h3>
+
+    </div>
+
+    <div class="card-body">
+
+        <table class="table table-bordered">
+
+            <tr>
+                <th>Hostname</th>
+                <td>{{ hostname }}</td>
+            </tr>
+
+            <tr>
+                <th>Router ID</th>
+                <td>{{ router_id }}</td>
+            </tr>
+
+            <tr>
+                <th>NET ID</th>
+                <td>{{ net_id }}</td>
+            </tr>
+
+            <tr>
+                <th>Route Distinguisher</th>
+                <td>{{ rd }}</td>
+            </tr>
+
+            <tr>
+                <th>Configuration File</th>
+                <td>{{ output_file }}</td>
+            </tr>
+
+        </table>
+
+        <div class="text-center">
+
+            <a
+                href="/download/{{ filename }}"
+                class="btn btn-primary">
+
+                Download Configuration
+
+            </a>
+
+            <a
+                href="/"
+                class="btn btn-success">
+
+                Generate Another
+
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

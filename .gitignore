@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual Environment
+venv/
+.env
+
+# Flask
+instance/
+
+# Logs
+logs/*.log
+logs/*.log.*
+
+# Generated Configurations
+output/*.cfg
+
+# Uploads
+uploads/*
+
+# Backup
+backup/*.zip
+
+# History (optional)
+# history/config_history.csv
+
+# VS Code
+.vscode/
+
+# PyCharm
+.idea/
+
+# macOS
+.DS_Store
+
+# Windows
+Thumbs.db
+
+# Docker
+*.pid
