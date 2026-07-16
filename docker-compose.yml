@@ -19,3 +19,4 @@ services:
       - ./uploads:/app/uploads
       - ./history:/app/history
       - ./logs:/app/logs
+      - ~/.ssh:/root/.ssh:ro

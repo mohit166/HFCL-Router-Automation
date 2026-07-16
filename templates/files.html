@@ -43,6 +43,8 @@ Generated Configurations
                     <th>Size (KB)</th>
 
                     <th>Generated</th>
+		    
+		    <th>Sync Status</th>
 
                     <th>Action</th>
 
@@ -62,12 +64,57 @@ Generated Configurations
 
                 <td>{{ file.modified }}</td>
 
+		<td>
+
+                {% if file.sync_status == "SYNCED" %}
+
+                <span class="badge bg-success">
+                🟢 Synced
+                </span>
+
+                {% elif file.sync_status == "PENDING" %}
+
+                <span class="badge bg-warning text-dark">
+                🟡 Pending
+                </span>
+
+                {% else %}
+
+                <span class="badge bg-danger">
+                🔴 Failed
+                </span>
+
+                {% endif %}
+
+                </td>
+
                 <td>
 
                  <a href="/view/{{ file.name }}"
                  class="btn btn-info btn-sm">
                  View
                  </a>
+
+		 {% if file.sync_status == "SYNCED" %}
+
+                 <button
+                 class="btn btn-sm btn-success"
+                 disabled>
+
+                 ✔ Synced
+
+                </button>
+
+                {% else %}
+
+                <a href="{{ url_for('sync', filename=file.name) }}"
+                class="btn btn-sm btn-warning">
+
+                🔄 Sync
+
+                </a>
+
+                {% endif %}
 
                  <a href="/download/{{ file.name }}"
                  class="btn btn-primary btn-sm">

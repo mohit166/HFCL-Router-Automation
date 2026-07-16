@@ -1,3 +1,5 @@
+from sync import sync_file
+from history import update_sync_status
 from logger import write_log
 import os
 import subprocess
@@ -26,13 +28,21 @@ from flask import (
 )
 
 from backup import create_backup
-from history import write_history, read_history
-from history import read_history
+from history import (
+    write_history,
+    read_history,
+    update_sync_status,
+    get_sync_status
+)
 
 from users import USERS
 from calculator import calculate_router_values
 from generator import ConfigGenerator
 load_dotenv()
+
+from sync import is_server_reachable
+
+print(is_server_reachable())
 
 app = Flask(__name__)
 app.secret_key = os.getenv("SECRET_KEY")
@@ -128,7 +138,7 @@ def dashboard():
 
     for row in records:
 
-        if row["Status"] == "SUCCESS":
+        if row["Config_Status"] == "SUCCESS":
             success += 1
         else:
             failed += 1
@@ -246,6 +256,7 @@ def index():
                 hostname,
                 "Single",
                 "FAILED",
+                "-",
                 "-"
             )
 
@@ -279,16 +290,12 @@ def index():
 
         output_file = f"output/{hostname}.cfg"
 
-        generator.generate(router_data, output_file)
-
-        subprocess.run(
-            [
-                "scp",
-                output_file,
-                FILE_SERVER
-            ],
-            check=True
+        generator.generate(
+        router_data,
+        output_file
         )
+
+        
         write_log(
             "SUCCESS",
             hostname,
@@ -300,7 +307,8 @@ def index():
             session["role"],
             hostname,
             "Single",
-            "SUCCESS",
+            "SUCCESS",      # Configuration Status
+            "PENDING",      # Sync Status
             f"{hostname}.cfg"
         )
 
@@ -352,6 +360,7 @@ def delete_file(filename):
             filename.replace(".cfg", ""),
             "Delete",
             "SUCCESS",
+            "-",
             "-"
         )
 
@@ -413,7 +422,9 @@ def generated_files():
 
                 "modified": datetime.fromtimestamp(
                     file.stat().st_mtime
-                ).strftime("%d-%b-%Y %H:%M")
+                ).strftime("%d-%b-%Y %H:%M"),
+                
+                "sync_status": get_sync_status(file.name)
 
             })
 
@@ -421,7 +432,7 @@ def generated_files():
         key=lambda x: x["modified"],
         reverse=True
     )
-
+    
     return render_template(
         "files.html",
         files=files
@@ -504,15 +515,6 @@ def bulk_upload():
                     output_file
                 )
 
-                subprocess.run(
-                    [
-                        "scp",
-                        output_file,
-                        FILE_SERVER
-                    ],
-                    check=True
-                )
-
                 generated_files.append(
                     router_data["hostname"]
                 )
@@ -529,6 +531,7 @@ def bulk_upload():
                     router_data["hostname"],
                     "Bulk",
                     "SUCCESS",
+                    "PENDING",
                     f"{router_data['hostname']}.cfg"
                 )
 
@@ -554,6 +557,7 @@ def bulk_upload():
                     hostname,
                     "Bulk",
                     "FAILED",
+                    "-",
                     "-"
                )
 
@@ -609,7 +613,7 @@ def history():
 
     for row in records:
 
-        if row["Status"] == "SUCCESS":
+        if row["Config_Status"] == "SUCCESS":
             success += 1
         else:
             failed += 1
@@ -702,6 +706,33 @@ def internal(error):
         "500.html"
     ), 500
 
+
+#---------sync-------------
+@app.route("/sync/<filename>")
+@login_required
+def sync(filename):
+
+    print("=" * 60)
+    print("SYNC ROUTE CALLED")
+    print("Filename:", filename)
+
+    filepath = os.path.join("output", filename)
+    print("Filepath:", filepath)
+
+    success, message = sync_file(filepath)
+
+    print("Success:", success)
+    print("Message:", message)
+    print("=" * 60)
+
+    if success:
+        update_sync_status(filename, "SYNCED")
+        write_log("SUCCESS", filename, "Configuration synced to file server.")
+    else:
+        update_sync_status(filename, "PENDING")
+        write_log("FAILED", filename, message)
+
+    return redirect(url_for("generated_files"))
 # ---------------------------------------------------------
 
 if __name__ == "__main__":

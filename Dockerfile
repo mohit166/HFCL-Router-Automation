@@ -9,6 +9,7 @@ WORKDIR /app
 
 # Install system packages
 RUN apt-get update && apt-get install -y && apt-get install -y wget \
+    openssh-client \ 
     gcc \
     && rm -rf /var/lib/apt/lists/*
 

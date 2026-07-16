@@ -264,7 +264,7 @@ router bgp 65534
  neighbor Block_InLineRR peer-group
  neighbor Block_InLineRR remote-as 65534
  neighbor Block_InLineRR update-source loopback1
- neighbor Block_InLineRR authentication-key WBbbnl@2025
+ neighbor Block_InLineRR authentication-key 0 WBbbnl@2025
  neighbor Block_InLineRR timers 30 90
  neighbor {{ neighbor1 }} peer-group Block_InLineRR
  neighbor {{ neighbor2 }} peer-group Block_InLineRR

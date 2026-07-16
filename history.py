@@ -21,7 +21,8 @@ def initialize_history():
                 "Role",
                 "Hostname",
                 "Type",
-                "Status",
+                "Config_Status",
+                "Sync_Status",
                 "Filename"
             ])
 
@@ -31,7 +32,8 @@ def write_history(
     role,
     hostname,
     job_type,
-    status,
+    config_status,
+    sync_status,
     filename
 ):
 
@@ -47,9 +49,10 @@ def write_history(
             role,
             hostname,
             job_type,
-            status,
+            config_status,
+            sync_status,
             filename
-        ])
+       ])
 
 
 def read_history():
@@ -74,3 +77,62 @@ def read_history():
     rows.reverse()
 
     return rows
+
+def update_sync_status(filename, new_status):
+
+    initialize_history()
+
+    rows = []
+
+    with open(HISTORY_FILE, newline="") as f:
+
+        reader = csv.DictReader(f)
+
+        for row in reader:
+
+            if row["Filename"] == filename:
+
+                row["Sync_Status"] = new_status
+
+            rows.append(row)
+
+    with open(HISTORY_FILE, "w", newline="") as f:
+
+        fieldnames = [
+            "Timestamp",
+            "Username",
+            "Role",
+            "Hostname",
+            "Type",
+            "Config_Status",
+            "Sync_Status",
+            "Filename"
+        ]
+
+        writer = csv.DictWriter(
+            f,
+            fieldnames=fieldnames
+        )
+
+        writer.writeheader()
+
+        writer.writerows(rows)
+
+def get_sync_status(filename):
+
+    initialize_history()
+
+    found = False
+    status = "UNKNOWN"
+
+    with open(HISTORY_FILE, newline="") as f:
+
+        reader = csv.DictReader(f)
+
+        for row in reader:
+
+            if row["Filename"] == filename:
+                found = True
+                status = row["Sync_Status"]
+
+    return status
