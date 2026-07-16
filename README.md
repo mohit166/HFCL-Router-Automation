@@ -274,7 +274,7 @@ HFCL-Router-Automation
 Clone repository
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/HFCL-Router-Automation.git
+git clone https://github.com/mohit166/HFCL-Router-Automation.git
 
 cd HFCL-Router-Automation
 ```
@@ -382,7 +382,6 @@ Status = Synced
 
 Dashboard
 
-*(Add Screenshot)*
 
 Generated Files
 
@@ -402,7 +401,7 @@ History
 
 **Mohit Sharma**
 
-Network Engineer | Python Automation | Linux | Docker | AWS
+System Engineer | Python Automation | Linux | Docker | AWS
 
 GitHub:
 
