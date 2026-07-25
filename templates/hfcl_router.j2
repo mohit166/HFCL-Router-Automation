@@ -5,10 +5,11 @@ no feature netconf-tls
 !
 cml bulk-config limit cpu enable
 !
-no service password-encryption
+service password-encryption
 !
 logging console 5
 logging monitor 5
+logging logfile srvlog 4
 logging level nsm 4
 logging level isis 4
 logging level ldp 4
@@ -32,12 +33,22 @@ snmp-server enable traps vrrp
 snmp-server enable traps ospf6
 snmp-server enable traps rib
 snmp-server enable traps pim
+
+banner motd "This system is for the use of authorized MGP only. This system is this system is the property of BSNL. Disc
+onnect IMMEDIATLY if you are not an authorized user. All Connection attempts are logged and monitored. All Unauthorized
+Connection attempts will be investigated and handed over to the proper authorities."
+
 !
 load-balance enable
+hardware-profile filter twamp-ipv4 enable
+hardware-profile statistics voq-full-color enable
 load-balance ipv4 dest-ipv4 src-ipv4
 load-balance mpls labels
 hardware-profile filter ingress-ipv4 enable
 hardware-profile statistics ingress-acl enable
+hardware-profile statistics cfm-ccm enable
+!
+bfd interval 50 minrx 50 multiplier 3
 !
 key chain BBNL-ISIS
  key-id 1
@@ -64,6 +75,7 @@ server 172.16.129.149
 aaa authentication login default vrf management group T1 local
 aaa accounting default vrf management group T1 local
 aaa authorization default vrf management group T1 local
+snmp-server enable snmp vrf management
 snmp-server view all .1 included vrf management
 snmp-server user snmpwbbbnl network-admin auth md5 encrypt WBbbnl@2025 priv des WBbbnl@2025 vrf management
 snmp-server community hfcl group network-admin vrf management
@@ -131,7 +143,9 @@ router ldp
  rlfa-ilm-optimization
  transport-address ipv4 {{ loopback }}
  neighbor {{ neighbor1 }} auth md5 password encrypt WBbbnl@2025
+ {% if neighbor_count == "2" %}
  neighbor {{ neighbor2 }} auth md5 password encrypt WBbbnl@2025
+ {% endif %}
 !
 route-map MGP-Block-inlineRR_OUT permit 10
  match ip ad
@@ -164,6 +178,8 @@ interface po9.809
  mpls ldp-igp sync-delay 60
  bfd interval 50 minrx 50 multiplier 3
 !
+{% if neighbor_count == "2" %}
+
 interface po10
  load-interval 30
  mtu 9212
@@ -186,6 +202,8 @@ interface po10.810
  mpls ldp-igp sync-delay 60
  bfd interval 50 minrx 50 multiplier 3
 !
+{% endif %}
+
 interface eth0
  ip vrf forwarding management
  ip address 192.168.3.10/24
@@ -230,10 +248,13 @@ interface xe9
  channel-group 9 mode active
  link-debounce-time 5000 250
 !
+{% if neighbor_count == "2" %}
+
 interface xe10
  description {{ p2p_desc2 }}
  channel-group 10 mode active
  link-debounce-time 5000 250
+{% endif %}
 !
 interface xe11
 !
@@ -267,7 +288,9 @@ router bgp 65534
  neighbor Block_InLineRR authentication-key 0 WBbbnl@2025
  neighbor Block_InLineRR timers 30 90
  neighbor {{ neighbor1 }} peer-group Block_InLineRR
+ {% if neighbor_count == "2" %}
  neighbor {{ neighbor2 }} peer-group Block_InLineRR
+ {% endif %}
  !
  address-family ipv4 unicast
  network {{ loopback }}/32

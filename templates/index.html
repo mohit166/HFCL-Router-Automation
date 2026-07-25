@@ -81,40 +81,120 @@ Single Router Configuration
 
             </div>
 
-            <hr>
+	    <!-- ================= Topology ================= -->
 
-            <h5>BGP Neighbours</h5>
+            <div class="card mt-4 shadow-sm">
 
-            <div class="row">
+             <div class="card-header bg-primary text-white">
+             <h5 class="mb-0">
+                  🌐 BGP Topology
+             </h5>
+             </div>
 
-                <div class="col-md-6">
+              <div class="card-body">
 
-                    <input
-                        type="text"
-                        class="form-control"
-                        name="neighbor1"
-			value="{{ form.neighbor1 if form else '' }}"
-                        placeholder="Neighbour 1"
-                        title="Enter a valid IPv4 address"
-			required>
+               <label class="form-label fw-bold">
 
-                </div>
+                 Number of BGP Neighbors
 
-                <div class="col-md-6">
+               </label>
 
-                    <input
-                        type="text"
-                        class="form-control"
-                        name="neighbor2"
-			value="{{ form.neighbor2 if form else '' }}"
-                        placeholder="Neighbour 2"
-                        title="Enter a valid IPv4 address"
-			required>
+                <div class="form-check">
 
-                </div>
+                 <input
+                    class="form-check-input"
+                    type="radio"
+                    name="neighbor_count"
+                    id="singleNeighbor"
+                    value="1">
 
-            </div>
+                 <label
+                    class="form-check-label"
+                    for="singleNeighbor">
 
+                    Single Upstream Neighbor
+
+            </label>
+
+        </div>
+
+        <div class="form-check mt-2">
+
+            <input
+                class="form-check-input"
+                type="radio"
+                name="neighbor_count"
+                id="dualNeighbor"
+                value="2"
+                checked>
+
+            <label
+                class="form-check-label"
+                for="dualNeighbor">
+
+                Dual Upstream Neighbor
+
+            </label>
+
+        </div>
+
+    </div>
+
+</div>
+             
+             <hr>
+
+<h5>BGP Neighbors</h5>
+
+<!-- Neighbor 1 -->
+
+<div class="card mb-3">
+
+    <div class="card-header bg-light">
+
+        <strong>Neighbor 1</strong>
+
+    </div>
+
+    <div class="card-body">
+
+        <input
+            type="text"
+            class="form-control"
+            name="neighbor1"
+            value="{{ form.neighbor1 if form else '' }}"
+            placeholder="Neighbor 1 IP"
+            required>
+
+    </div>
+
+</div>
+
+<!-- Neighbor 2 -->
+
+<div
+    class="card mb-3"
+    id="neighbor2-section">
+
+    <div class="card-header bg-light">
+
+        <strong>Neighbor 2</strong>
+
+    </div>
+
+    <div class="card-body">
+
+        <input
+            type="text"
+            class="form-control"
+            name="neighbor2"
+            value="{{ form.neighbor2 if form else '' }}"
+            placeholder="Neighbor 2 IP">
+
+    </div>
+
+</div>     
+       
             <hr>
 
             <h5>First P2P Link</h5>
@@ -145,13 +225,15 @@ Single Router Configuration
 
             </div>
 
+            <div id="p2p2-section">
+
             <hr>
 
             <h5>Second P2P Link</h5>
 
             <div class="row">
-
-                <div class="col-md-8">
+            </div>
+            <div class="col-md-8">
 
                     <input
                         class="form-control"
@@ -167,9 +249,8 @@ Single Router Configuration
                         class="form-control"
                         name="p2p_ip2"
 			placeholder="10.97.32.127"
-			value="{{ form.p2p_ip1 if form else '' }}"
-                        title="Enter a valid IPv4 address"
-                        required>
+			value="{{ form.p2p_ip2 if form else '' }}"
+                        title="Enter a valid IPv4 address">
 
                 </div>
 
@@ -231,5 +312,43 @@ Single Router Configuration
     </div>
 
 </div>
+
+{% endblock %}
+
+{% block scripts %}
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const single = document.getElementById("singleNeighbor");
+    const dual = document.getElementById("dualNeighbor");
+
+    const neighbor2 = document.getElementById("neighbor2-section");
+    const p2p2 = document.getElementById("p2p2-section");
+
+    function updateTopology() {
+
+        if (single.checked) {
+
+            neighbor2.style.display = "none";
+            p2p2.style.display = "none";
+
+        } else {
+
+            neighbor2.style.display = "block";
+            p2p2.style.display = "block";
+
+        }
+
+    }
+
+    single.addEventListener("change", updateTopology);
+    dual.addEventListener("change", updateTopology);
+
+    updateTopology();
+
+});
+</script>
 
 {% endblock %}

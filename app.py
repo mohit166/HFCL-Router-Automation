@@ -226,6 +226,12 @@ def index():
         hostname = request.form["hostname"]
         management_ip = request.form["management_ip"]
         loopback = request.form["loopback"]
+        neighbor_count = request.form.get("neighbor_count","2")
+
+        if neighbor_count == "1":
+            neighbor2 = ""
+            p2p_desc2 = ""
+            p2p_ip2 = ""
 
         neighbor1 = request.form["neighbor1"]
         neighbor2 = request.form["neighbor2"]
@@ -272,6 +278,7 @@ def index():
             "management_ip": management_ip,
             "loopback": loopback,
 
+            "neighbor_count": neighbor_count,
             "neighbor1": neighbor1,
             "neighbor2": neighbor2,
 
@@ -501,6 +508,39 @@ def bulk_upload():
                     "rack_ip": row["rack_ip"]
 
                 }
+
+
+                # Convert Excel NaN values to empty strings
+                for field in [
+                    "neighbor2",
+                    "p2p_desc2",
+                    "p2p_ip2"
+                ]:
+                    if pd.isna(router_data[field]):
+                        router_data[field] = ""
+                    else:
+                        router_data[field] = str(router_data[field]).strip()
+
+                # Determine topology automatically
+                if router_data["neighbor2"] == "":
+
+                   router_data["neighbor_count"] = "1"
+
+                   router_data["p2p_desc2"] = ""
+                   router_data["p2p_ip2"] = ""
+
+                else:
+
+                   router_data["neighbor_count"] = "2"
+
+                if router_data["neighbor_count"] == "1":
+
+                    router_data["neighbor2"] = ""
+
+                    router_data["p2p_desc2"] = ""
+
+                    router_data["p2p_ip2"] = ""
+                
 
                 router_data.update(
                     calculate_router_values(
